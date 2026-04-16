@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chromagen — Color Palette Generator</title>
+    <meta name="description" content="Generate harmonious color palettes from any hex color. Complementary, triadic, analogous, and more — with one-click copy to CSS." />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="wordmark">
+          <span class="wordmark-dot" id="wordmark-dot"></span>
+          chromagen
+        </div>
+        <div class="input-group">
+          <label class="color-picker-label" title="Pick a color">
+            <input type="color" id="color-picker" value="#6366f1" />
+            <span class="color-picker-swatch" id="picker-swatch"></span>
+          </label>
+          <input
+            type="text"
+            id="hex-input"
+            class="hex-input"
+            value="#6366F1"
+            maxlength="7"
+            spellcheck="false"
+            autocomplete="off"
+            aria-label="Hex color value"
+          />
+          <button class="btn-random" id="btn-random" title="Random color" aria-label="Generate random color">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 3h3v3M13 3l-4 4M5 13H2v-3M2 13l4-4M11 13h3v-3M13 13l-4-4M5 3H2v3M2 3l4 4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero" aria-label="Current color">
+      <div class="hero-preview" id="hero-preview"></div>
+      <div class="hero-values">
+        <span class="hero-hex" id="hero-hex">#6366F1</span>
+        <span class="hero-sep" aria-hidden="true">·</span>
+        <span class="hero-hsl" id="hero-hsl"></span>
+        <span class="hero-sep" aria-hidden="true">·</span>
+        <span class="hero-rgb" id="hero-rgb"></span>
+      </div>
+    </section>
+
+    <main class="main-content">
+      <div id="palettes" role="list" aria-label="Color palettes"></div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
