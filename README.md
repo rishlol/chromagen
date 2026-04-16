@@ -24,7 +24,7 @@ Have trouble coming up with colors for web design? Chromagen is a color palette 
 ### Installation
 
 ```bash
-git clone https://github.com/your-username/chromagen.git
+git clone https://github.com/rishlol/chromagen.git
 cd chromagen
 bun install   # or: npm install
 ```
