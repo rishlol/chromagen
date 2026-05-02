@@ -251,6 +251,10 @@ function applyColor(hex: string): void {
   colorPicker.value = currentHex;
   pickerSwatch.style.backgroundColor = currentHex;
 
+  const url = new URL(location.href);
+  url.searchParams.set('color', currentHex.replace('#', ''));
+  history.replaceState(null, '', url);
+
   updateHero(currentHex);
   updatePalettes(currentHex);
 }
@@ -293,7 +297,9 @@ function initInputs(): void {
 
 function init(): void {
   initInputs();
-  applyColor(currentHex);
+  const param = new URL(location.href).searchParams.get('color');
+  const fromUrl = param ? (param.startsWith('#') ? param : '#' + param) : null;
+  applyColor(fromUrl && isValidHex(fromUrl) ? fromUrl : currentHex);
 }
 
 document.addEventListener('DOMContentLoaded', init);
