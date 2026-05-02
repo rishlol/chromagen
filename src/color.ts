@@ -15,6 +15,11 @@ export interface PaletteEntry {
   label: string;
   description: string;
   colors: string[];
+  mode: 'light' | 'dark';
+  companion: {
+    colors: string[];
+    mode: 'light' | 'dark';
+  };
 }
 
 export function hexToRgb(hex: string): RGB {
@@ -113,8 +118,42 @@ function getMonochromatic(hex: string): string[] {
   return [15, 30, 50, 68, 84].map((l) => rgbToHex(hslToRgb({ h, s, l })));
 }
 
+function getPaletteMode(colors: string[]): 'light' | 'dark' {
+  let totalL = 0, totalS = 0;
+  for (const hex of colors) {
+    const { l, s } = rgbToHsl(hexToRgb(hex));
+    totalL += l;
+    totalS += s;
+  }
+  const avgL = totalL / colors.length;
+  const avgS = totalS / colors.length;
+  // Muted/desaturated colors need higher lightness to qualify as dark-mode ready;
+  // vivid colors qualify at more moderate lightness.
+  const threshold = 55 + (1 - avgS / 100) * 15;
+  return avgL >= threshold ? 'dark' : 'light';
+}
+
+function adaptPaletteForMode(colors: string[], targetMode: 'light' | 'dark'): string[] {
+  const hsls = colors.map((hex) => rgbToHsl(hexToRgb(hex)));
+  const ls = hsls.map(({ l }) => l);
+  const minL = Math.min(...ls);
+  const span = Math.max(...ls) - minL;
+
+  return hsls.map(({ h, s, l }) => {
+    const t = span > 1 ? (l - minL) / span : 0.5;
+    // Dark mode: anchored at the dark end (12–64%) so the companion always looks
+    // visually darker than a light-mode palette; saturation boosted for vibrancy.
+    // Light mode: mid-to-light range (28–68%), saturation softened.
+    const newL = targetMode === 'dark' ? 12 + t * 52 : 28 + t * 40;
+    const newS = targetMode === 'dark'
+      ? Math.min(s * 1.2 + 10, 100)
+      : Math.max(s * 0.8 - 5, 0);
+    return rgbToHex(hslToRgb({ h, s: newS, l: newL }));
+  });
+}
+
 export function getPalettes(hex: string): PaletteEntry[] {
-  return [
+  const raw = [
     {
       name: 'complementary',
       label: 'Complementary',
@@ -163,6 +202,19 @@ export function getPalettes(hex: string): PaletteEntry[] {
       colors: getMonochromatic(hex),
     },
   ];
+
+  return raw.map((entry) => {
+    const mode = getPaletteMode(entry.colors);
+    const companionMode: 'light' | 'dark' = mode === 'light' ? 'dark' : 'light';
+    return {
+      ...entry,
+      mode,
+      companion: {
+        colors: adaptPaletteForMode(entry.colors, companionMode),
+        mode: companionMode,
+      },
+    };
+  });
 }
 
 export function formatHex(hex: string): string {

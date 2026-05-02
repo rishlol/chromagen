@@ -132,14 +132,34 @@ function buildSwatch(
 
 // ─── Palette section ──────────────────────────────────────────────────────────
 
+function buildSwatchRow(
+  colors: string[],
+  paletteName: string,
+  baseHex: string | null,
+): HTMLElement {
+  const row = el('div', { className: 'swatch-row' });
+  for (const [i, color] of colors.entries()) {
+    const isBase = baseHex !== null && color.toLowerCase() === baseHex.toLowerCase();
+    row.appendChild(buildSwatch(color, paletteName, i, isBase));
+  }
+  return row;
+}
+
 function buildPaletteSection(entry: PaletteEntry, baseHex: string): HTMLElement {
   const section = el('section', { className: 'palette-section' });
   section.dataset['name'] = entry.name;
 
+  // ── Main palette header ──
   const header = el('div', { className: 'palette-header' });
 
   const meta = el('div', { className: 'palette-meta' });
-  meta.appendChild(el('h2', { className: 'palette-label' }, entry.label));
+  const titleRow = el('div', { className: 'palette-title-row' });
+  titleRow.appendChild(el('h2', { className: 'palette-label' }, entry.label));
+  titleRow.appendChild(
+    el('span', { className: `mode-tag mode-tag--${entry.mode}` },
+      entry.mode === 'dark' ? 'Dark Mode' : 'Light Mode'),
+  );
+  meta.appendChild(titleRow);
   meta.appendChild(el('p', { className: 'palette-desc' }, entry.description));
   header.appendChild(meta);
 
@@ -148,19 +168,37 @@ function buildPaletteSection(entry: PaletteEntry, baseHex: string): HTMLElement 
     const vars = entry.colors
       .map((c, i) => `  ${buildCssVarName(entry.name, i)}: ${c};`)
       .join('\n');
-    const css = `:root {\n${vars}\n}`;
-    copyText(css, copyAllBtn);
+    copyText(`:root {\n${vars}\n}`, copyAllBtn);
   });
   header.appendChild(copyAllBtn);
 
   section.appendChild(header);
+  section.appendChild(buildSwatchRow(entry.colors, entry.name, baseHex));
 
-  const swatchRow = el('div', { className: 'swatch-row' });
-  for (const [i, color] of entry.colors.entries()) {
-    const isBase = color.toLowerCase() === baseHex.toLowerCase();
-    swatchRow.appendChild(buildSwatch(color, entry.name, i, isBase));
-  }
-  section.appendChild(swatchRow);
+  // ── Companion palette ──
+  const companion = el('div', { className: 'palette-companion' });
+
+  const companionHeader = el('div', { className: 'companion-header' });
+  companionHeader.appendChild(
+    el('span', { className: `mode-tag mode-tag--${entry.companion.mode}` },
+      entry.companion.mode === 'dark' ? 'Dark Mode Variant' : 'Light Mode Variant'),
+  );
+  const companionCopyBtn = el('button', { className: 'btn-copy-all' }, 'Copy CSS vars') as HTMLButtonElement;
+  const companionName = `${entry.name}-${entry.companion.mode}`;
+  companionCopyBtn.addEventListener('click', () => {
+    const vars = entry.companion.colors
+      .map((c, i) => `  ${buildCssVarName(companionName, i)}: ${c};`)
+      .join('\n');
+    copyText(`:root {\n${vars}\n}`, companionCopyBtn);
+  });
+  companionHeader.appendChild(companionCopyBtn);
+  companion.appendChild(companionHeader);
+
+  const wrap = el('div', { className: `swatch-row-wrap swatch-row-wrap--${entry.companion.mode}` });
+  wrap.appendChild(buildSwatchRow(entry.companion.colors, companionName, null));
+  companion.appendChild(wrap);
+
+  section.appendChild(companion);
 
   return section;
 }
