@@ -71,7 +71,7 @@ bun run preview   # or: npm run preview
 
 ## Built with
 
-Developed using [Cursor](https://cursor.com) (AI-assisted IDE).
+Developed using [Cursor](https://cursor.com) (AI-assisted IDE) and [Claude Code](https://claude.ai).
 
 ## License
 
