@@ -4,6 +4,8 @@
 
 Have trouble coming up with colors for web design? Chromagen is a color palette generator that takes any hex color and instantly produces six harmonious palette variations — complementary, triadic, analogous, split-complementary, tetradic, and monochromatic. Every color value can be copied as HEX, HSL, RGB, or a CSS custom property with a single click.
 
+[Try it out here!](https://chromagen-vo7a.onrender.com)
+
 ## Features
 
 - **Six harmony types** — Complementary, Triadic, Analogous, Split-Complementary, Tetradic, Monochromatic
